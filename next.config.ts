@@ -5,7 +5,9 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", has: [{ type: "host", value: "www.kinomon.cc" }],
       destination: "https://kinomon.cc/:path*", permanent: true }];
   },
+  cacheMaxMemorySize: 4 * 1024 * 1024,
   images: {
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "images.metahub.space" },
       { protocol: "https", hostname: "image.tmdb.org" },
