@@ -31,4 +31,4 @@ COPY --from=builder /app ./
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && npm run start -- --hostname 0.0.0.0"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && exec env MALLOC_ARENA_MAX=2 node --max-old-space-size=128 node_modules/next/dist/bin/next start --hostname 0.0.0.0"]
