@@ -1,7 +1,7 @@
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { MovieStatus, Prisma } from "@prisma/client";
-import { unstable_cache } from "next/cache";
 import MovieHero from "@/components/movie-hero";
 import HorizontalShelf from "@/components/horizontal-shelf";
 import MoviePoster from "@/components/movie-poster";
@@ -9,7 +9,9 @@ import { discoverTv, tvImage } from "@/lib/tv-catalog";
 import { getRecentFeaturedMovieIds } from "@/lib/catalog";
 import { movieGenres } from "@/lib/movie-genres";
 
-export const dynamic = "force-dynamic";
+export const metadata = { alternates: { canonical: "/" } };
+export const revalidate = 120;
+export function generateStaticParams() { return []; }
 
 const cardFields = { id: true, tmdbId: true, slug: true, titleEn: true, year: true, posterUrl: true } as const;
 const newest = [{ createdAt: "desc" }, { id: "desc" }] as const;
@@ -63,19 +65,12 @@ async function loadMovieShelves() {
   return { recent, popular, featured, categories, movieCount, recentReleases };
 }
 
-const readMovieShelves = unstable_cache(loadMovieShelves, ["home-movie-shelves-v2"], { revalidate: 120 });
-let pendingShelves: ReturnType<typeof readMovieShelves> | undefined;
-
-function movieShelves() {
-  pendingShelves ??= readMovieShelves().finally(() => { pendingShelves = undefined; });
-  return pendingShelves;
-}
-
-export default async function HomePage() {
+export default async function HomePage({ params }: { params: Promise<{ key: string }> }) {
+  if ((await params).key !== "index") notFound();
   const [catalog, series, shows] = await Promise.all([
-    movieShelves().catch((error: unknown) => {
+    loadMovieShelves().catch((error: unknown) => {
       console.error("Home movie catalog unavailable", error instanceof Error ? error.name : typeof error);
-      return null;
+      throw error;
     }),
     discoverTv("series", { genre: "", country: "", page: 1, sort: "popular" }).catch(() => null),
     discoverTv("show", { genre: "", country: "", page: 1, sort: "popular" }).catch(() => null)
@@ -84,7 +79,7 @@ export default async function HomePage() {
     recent: [], popular: [], featured: [], categories: [], movieCount: 0, recentReleases: []
   };
   const movieCards = (movies: typeof recent) => movies.map(movie => <li key={movie.id}>
-    <Link href={`/kino/${movie.slug}`} className="group block">
+    <Link prefetch={false} href={`/kino/${movie.slug}`} className="group block">
       <MoviePoster posterUrl={movie.posterUrl} title={movie.titleEn} year={movie.year}/>
       <h3 className="mt-2 line-clamp-2 text-sm font-bold group-hover:text-red-400">{movie.titleEn}</h3>
       {movie.year && <p className="mt-1 text-xs text-white/55">{movie.year}</p>}
@@ -116,7 +111,7 @@ export default async function HomePage() {
         Boolean(catalog?.results.length) && <HorizontalShelf key={key} title={title} href={key}>
           {catalog?.results.map(item => {
             const poster = tvImage(item.poster_path);
-            return <li key={item.id}><Link href={`/series/${item.id}`} className="group block">
+            return <li key={item.id}><Link prefetch={false} href={`/series/${item.id}`} className="group block">
               <div className="grid aspect-[2/3] place-items-center overflow-hidden rounded-xl bg-[#15171d]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {poster ? <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover"/> : <span className="p-3 text-sm text-white/55">{item.name}</span>}

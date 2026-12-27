@@ -1,3 +1,4 @@
+import { runImport } from "@/lib/runtime-controls";
 import { NextRequest, NextResponse } from "next/server";
 import { ingestMovies } from "@/lib/ingest-worker";
 export const runtime = "nodejs";
@@ -12,6 +13,6 @@ export async function GET(request: NextRequest) {
       !Number.isSafeInteger(pages) || pages < 1 || pages > 5) {
     return NextResponse.json({ error: "Invalid pagination" }, { status: 400 });
   }
-  try { return NextResponse.json(await ingestMovies(50, page, pages, requestedPage === null)); }
+  try { return NextResponse.json(await runImport(() => ingestMovies(50, page, pages, requestedPage === null))); }
   catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Ingest failed" }, { status: 502 }); }
 }

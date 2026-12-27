@@ -12,6 +12,7 @@ import MovieSynopsis from "@/components/movie-synopsis";
 import MoviePoster from "@/components/movie-poster";
 
 export const revalidate = 900;
+export function generateStaticParams() { return []; }
 
 const getMovie = cache((slug: string) => prisma.movie.findFirst({ where: { slug, status: MovieStatus.live } }));
 

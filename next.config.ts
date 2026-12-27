@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    // Defer the first render until PostgreSQL is available at runtime.
+    return [{ source: "/", destination: "/home-isr/index" }];
+  },
   async redirects() {
     return [{ source: "/:path*", has: [{ type: "host", value: "www.kinomon.cc" }],
       destination: "https://kinomon.cc/:path*", permanent: true }];

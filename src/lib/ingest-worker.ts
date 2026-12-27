@@ -157,17 +157,19 @@ export async function ingestMovies(limit = 50, startPage = 1, pageCount = 5, rot
   }
 
   // Alternate new imports and legacy refreshes so neither queue can starve.
+  // Avoid loading cast, descriptions and subtitle tracks for the entire queue.
+  const queueFields = { id: true, tmdbId: true, titleEn: true, year: true, status: true, updatedAt: true, ingestTries: true } as const;
   const [pending, legacy] = await Promise.all([
     prisma.movie.findMany({
       where: { status: MovieStatus.draft, OR: [{ retryAt: null }, { retryAt: { lte: now } }] },
-      take: 65, orderBy: [{ year: { sort: "desc", nulls: "last" } }, { createdAt: "asc" }]
+      select: queueFields, take: 65, orderBy: [{ year: { sort: "desc", nulls: "last" } }, { createdAt: "asc" }]
     }),
     prisma.movie.findMany({
       where: { status: MovieStatus.live, AND: [
         { OR: [{ metadataVersion: null }, { metadataVersion: { not: METADATA_VERSION } }] },
         { OR: [{ retryAt: null }, { retryAt: { lte: now } }] }
       ] },
-      take: 36, orderBy: { updatedAt: "asc" }
+      select: queueFields, take: 36, orderBy: { updatedAt: "asc" }
     })
   ]);
   const queue = Array.from({ length: Math.max(pending.length, legacy.length) },

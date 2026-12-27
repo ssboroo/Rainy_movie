@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -43,10 +44,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: "Сайт доторх орчуулга хараахан холбогдоогүй." }, { status: 503 });
   }
   const existing = pending.get(movie.id);
-  if (!existing && pending.size >= 4) return NextResponse.json({ error: "Орчуулга ачаалалтай байна." }, { status: 429 });
+  if (!existing && pending.size >= 2) return NextResponse.json({ error: "Орчуулга ачаалалтай байна." }, { status: 429 });
   const job = existing ?? translate(endpoint, token, { id: movie.id, descEn: movie.descEn })
     .finally(() => pending.delete(movie.id));
   pending.set(movie.id, job);
-  try { return NextResponse.json({ translation: await job }); }
+  try {
+    const translation = await job;
+    revalidatePath(`/kino/${slug}`);
+    return NextResponse.json({ translation });
+  }
   catch { return NextResponse.json({ error: "Сайт дотор түр орчуулж чадсангүй." }, { status: 502 }); }
 }
