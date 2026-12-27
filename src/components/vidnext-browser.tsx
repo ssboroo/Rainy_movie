@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "@/i18n/provider";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, Play, LoaderCircle, Clapperboard } from "lucide-react";
@@ -15,6 +16,7 @@ function safeEmbed(value?: string) {
 }
 
 export default function VidnextBrowser() {
+  const { t } = useLocale();
   const [items, setItems] = useState<VidnextItem[]>([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -95,10 +97,10 @@ export default function VidnextBrowser() {
 
   return <section className="container min-h-screen py-12">
     <p className="text-xs font-bold tracking-[.3em] text-[#ffc629]">VIDNEXT MOVIE LIBRARY</p>
-    <h1 className="mt-3 text-3xl font-black md:text-4xl">Киноны сан</h1>
-    <p className="mt-2 text-sm text-white/45">Шинээр нэмэгдсэн кинонууд · Автомат ачаалалт</p>
+    <h1 className="mt-3 text-3xl font-black md:text-4xl">{t("Киноны сан")}</h1>
+    <p className="mt-2 text-sm text-white/45">{t("Шинээр нэмэгдсэн кинонууд · Автомат ачаалалт")}</p>
     <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
-      {items.map(item => <button key={String(item.id)} onClick={() => play(item)} className="group min-w-0 text-left" aria-label={`Үзэх: ${item.name}`}>
+      {items.map(item => <button key={String(item.id)} onClick={() => play(item)} className="group min-w-0 text-left" aria-label={`${t("Кино үзэх")} · ${item.name}`}>
         <div className="relative aspect-[2/3] overflow-hidden rounded-xl border border-white/10 bg-[#15171d]">
           {item.poster ? <img src={item.poster} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/> : <div className="flex h-full flex-col items-center justify-center gap-3 p-3 text-center text-white/40"><Clapperboard size={30}/><span className="text-sm">{item.name}</span></div>}
           <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/45 group-hover:opacity-100"><span className="grid size-12 place-items-center rounded-full bg-[#ffc629] text-black"><Play fill="currentColor" size={20}/></span></span>
@@ -109,13 +111,13 @@ export default function VidnextBrowser() {
       </button>)}
     </div>
     <div ref={sentinel} className="flex min-h-24 items-center justify-center">
-      {loading && <span className="flex items-center gap-2 text-sm text-white/50"><LoaderCircle className="animate-spin" size={18}/> Кино ачаалж байна...</span>}
-      {!hasMore && items.length > 0 && <span className="text-xs text-white/35">Бүх боломжтой үр дүнг ачааллаа.</span>}
+      {loading && <span className="flex items-center gap-2 text-sm text-white/50"><LoaderCircle className="animate-spin" size={18}/> {t("Кино ачаалж байна...")}</span>}
+      {!hasMore && items.length > 0 && <span className="text-xs text-white/35">{t("Бүх боломжтой үр дүнг ачааллаа.")}</span>}
     </div>
     {selected && <div role="dialog" aria-modal="true" aria-label={selected.name} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-3 sm:p-8" onClick={close}>
       <div className="w-full max-w-6xl" onClick={event => event.stopPropagation()}>
-        <div className="mb-3 flex items-center justify-between gap-4"><div><h2 className="font-bold">{selected.name}</h2><p className="text-xs text-white/40">{selected.year || ""} · {selected.quality || "HD"} · {playerSource === "vidnext" ? "Vidnext" : "BingeAPI нөөц сервер"}</p></div><button onClick={close} className="grid size-10 place-items-center rounded-full border border-white/15 hover:bg-white/10" aria-label="Хаах"><X/></button></div>
-        {playerError ? <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-xl bg-[#111318] text-center"><p className="font-semibold">Энэ видеог одоогоор тоглуулах боломжгүй.</p><button onClick={() => { setPlayerError(false); setPlayerSource("vidnext"); }} className="rounded-lg bg-[#ffc629] px-4 py-2 text-sm font-bold text-black">Дахин оролдох</button></div> : <div className="aspect-video overflow-hidden rounded-xl bg-black">
+        <div className="mb-3 flex items-center justify-between gap-4"><div><h2 className="font-bold">{selected.name}</h2><p className="text-xs text-white/40">{selected.year || ""} · {selected.quality || "HD"} · {playerSource === "vidnext" ? "Vidnext" : t("BingeAPI нөөц сервер")}</p></div><button onClick={close} className="grid size-10 place-items-center rounded-full border border-white/15 hover:bg-white/10" aria-label={t("Хаах")}><X/></button></div>
+        {playerError ? <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-xl bg-[#111318] text-center"><p className="font-semibold">{t("Энэ видеог одоогоор тоглуулах боломжгүй.")}</p><button onClick={() => { setPlayerError(false); setPlayerSource("vidnext"); }} className="rounded-lg bg-[#ffc629] px-4 py-2 text-sm font-bold text-black">{t("Дахин оролдох")}</button></div> : <div className="aspect-video overflow-hidden rounded-xl bg-black">
           <iframe
             key={`${String(selected.id)}-${playerSource}`}
             src={playerSource === "vidnext" ? (safeEmbed(selected.embed) || undefined) : `https://bingeapi.st/embed/movie/${encodeURIComponent(String(selected.id))}`}

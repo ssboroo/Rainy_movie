@@ -1,3 +1,4 @@
+import { T, LocalNav } from "@/i18n/provider";
 import Link from "next/link";
 import { Clapperboard, ChevronLeft, ChevronRight } from "lucide-react";
 import { catalogYear, catalogYears } from "@/lib/catalog-year";
@@ -27,42 +28,42 @@ export default async function TvCatalog({ kind, search }: { kind: "series" | "sh
 
   return <main className="mx-auto min-h-screen max-w-[1440px] px-4 py-8 md:px-8 md:py-12">
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <h1 className="text-3xl font-extrabold md:text-5xl">{title}</h1>
+      <h1 className="text-3xl font-extrabold md:text-5xl"><T text={title}/></h1>
       <div className="flex gap-2">
         {([["/series", "Цуврал"], ["/tv-show", "ТВ шоу"]] as const).map(([url, label]) =>
           <Link key={url} href={url} aria-current={path === url ? "page" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-bold ${path === url ? "bg-[#e50914] text-white" : "bg-white/10 hover:bg-white/15"}`}>{label}</Link>)}
+            className={`rounded-full px-4 py-2 text-sm font-bold ${path === url ? "bg-[#e50914] text-white" : "bg-white/10 hover:bg-white/15"}`}><T text={label}/></Link>)}
       </div>
     </div>
     <form action={path} className="mb-8 grid gap-3 rounded-xl border border-white/10 bg-[#111319] p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] sm:items-end">
-      <label className="grid gap-1.5 text-sm">Төрөл
+      <label className="grid gap-1.5 text-sm"><T text="Төрөл"/>
         <select name="genre" defaultValue={genre} className="rounded-lg border border-white/15 bg-[#08090c] px-3 py-2.5">
-          <option value="">Бүх төрөл</option>
-          {Object.entries(genres).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          <option value=""><T text="Бүх төрөл"/></option>
+          {Object.entries(genres).map(([id, label]) => <option key={id} value={id}><T text={label}/></option>)}
         </select>
       </label>
-      <label className="grid gap-1.5 text-sm">Улс
+      <label className="grid gap-1.5 text-sm"><T text="Улс"/>
         <select name="country" defaultValue={country} className="rounded-lg border border-white/15 bg-[#08090c] px-3 py-2.5">
-          <option value="">Бүх улс</option>
-          {Object.entries(tvCountries).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          <option value=""><T text="Бүх улс"/></option>
+          {Object.entries(tvCountries).map(([id, label]) => <option key={id} value={id}><T text={label}/></option>)}
         </select>
       </label>
       <div className="grid gap-1.5 text-sm">
-        <label htmlFor="tv-year">Анх гарсан он</label>
+        <label htmlFor="tv-year"><T text="Анх гарсан он"/></label>
         <select id="tv-year" name="year" defaultValue={year ?? ""} className="rounded-lg border border-white/15 bg-[#08090c] px-3 py-2.5">
-          <option value="">Бүх он</option>
+          <option value=""><T text="Бүх он"/></option>
           {catalogYears.map(value => <option key={value} value={value}>{value}</option>)}
         </select>
       </div>
-      <label className="grid gap-1.5 text-sm">Эрэмбэ
+      <label className="grid gap-1.5 text-sm"><T text="Эрэмбэ"/>
         <select name="sort" defaultValue={sort} className="rounded-lg border border-white/15 bg-[#08090c] px-3 py-2.5">
-          <option value="popular">Алдартай</option><option value="latest">Шинэ</option>
+          <option value="popular"><T text="Алдартай"/></option><option value="latest"><T text="Шинэ"/></option>
         </select>
       </label>
-      <button className="rounded-lg bg-[#e50914] px-5 py-2.5 text-sm font-bold">Шүүх</button>
+      <button className="rounded-lg bg-[#e50914] px-5 py-2.5 text-sm font-bold"><T text="Шүүх"/></button>
     </form>
-    {!catalog ? <p role="status" className="py-10 text-white/70">Каталог түр ачаалсангүй. Дахин оролдоно уу.</p> :
-      !catalog.results.length ? <p className="py-10 text-white/70">Энэ шүүлтэд тохирох бүтээл олдсонгүй.</p> :
+    {!catalog ? <p role="status" className="py-10 text-white/70"><T text="Каталог түр ачаалсангүй. Дахин оролдоно уу."/></p> :
+      !catalog.results.length ? <p className="py-10 text-white/70"><T text="Энэ шүүлтэд тохирох бүтээл олдсонгүй."/></p> :
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {catalog.results.map(item => {
           const poster = tvImage(item.poster_path);
@@ -77,10 +78,10 @@ export default async function TvCatalog({ kind, search }: { kind: "series" | "sh
           </Link></li>;
         })}
       </ul>}
-    {catalog && catalog.total_pages > 1 && <nav aria-label="Каталогийн хуудас" className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm">
-      {page > 1 && <Link href={href(page - 1)} className="flex items-center gap-1 rounded-lg border border-white/20 p-2"><ChevronLeft size={16}/>Өмнөх</Link>}
+    {catalog && catalog.total_pages > 1 && <LocalNav aria-label="Каталогийн хуудас" className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm">
+      {page > 1 && <Link href={href(page - 1)} className="flex items-center gap-1 rounded-lg border border-white/20 p-2"><ChevronLeft size={16}/><T text="Өмнөх"/></Link>}
       <span>{page} / {Math.min(catalog.total_pages, 500)}</span>
-      {page < Math.min(catalog.total_pages, 500) && <Link href={href(page + 1)} className="flex items-center gap-1 rounded-lg border border-white/20 p-2">Дараах<ChevronRight size={16}/></Link>}
-    </nav>}
+      {page < Math.min(catalog.total_pages, 500) && <Link href={href(page + 1)} className="flex items-center gap-1 rounded-lg border border-white/20 p-2"><T text="Дараах"/><ChevronRight size={16}/></Link>}
+    </LocalNav>}
   </main>;
 }

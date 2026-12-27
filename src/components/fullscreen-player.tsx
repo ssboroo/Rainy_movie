@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "@/i18n/provider";
 
 import { Maximize, Minimize } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -6,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 type SafariVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
 export default function FullscreenPlayer({ children }: { children: ReactNode }) {
+  const { t } = useLocale();
   const player = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -65,7 +67,7 @@ export default function FullscreenPlayer({ children }: { children: ReactNode }) 
       <button type="button" onClick={toggleFullscreen} aria-pressed={large}
         className="inline-flex min-h-10 items-center gap-2 rounded-md border border-white/20 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/15 focus-visible:outline-2">
         {large ? <Minimize size={15} aria-hidden="true"/> : <Maximize size={15} aria-hidden="true"/>}
-        {large ? "Бүтэн дэлгэцээс гарах" : "Бүтэн дэлгэц"}
+        {large ? t("Бүтэн дэлгэцээс гарах") : t("Бүтэн дэлгэц")}
       </button>
     </div>
     <div className="kinomon-player-media aspect-video min-h-0 bg-black">{children}</div>

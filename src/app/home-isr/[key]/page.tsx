@@ -1,3 +1,4 @@
+import { T, SearchInput } from "@/i18n/provider";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -19,7 +20,7 @@ const live = { status: MovieStatus.live };
 
 async function featuredMovies() {
   const tmdbIds = await getRecentFeaturedMovieIds();
-  const fields = { slug: true, titleEn: true, descMn: true, backdropUrl: true, year: true, genres: true } as const;
+  const fields = { slug: true, titleEn: true, descMn: true, descEn: true, backdropUrl: true, year: true, genres: true } as const;
   if (tmdbIds.length) {
     const matches = await prisma.movie.findMany({
       where: { ...live, tmdbId: { in: tmdbIds }, backdropUrl: { not: null } },
@@ -87,16 +88,16 @@ export default async function HomePage({ params }: { params: Promise<{ key: stri
   </li>);
   const slides = featured.slice(0, 6).flatMap(movie => movie.backdropUrl ? [{
     slug: movie.slug, title: movie.titleEn, image: movie.backdropUrl,
-    description: movie.descMn, year: movie.year, genres: movie.genres
+    description: movie.descMn, english: movie.descEn?.slice(0, 380), year: movie.year, genres: movie.genres
   }] : []);
   return <main className="min-h-screen pb-20">
     <MovieHero slides={slides}/>
     <div className="mx-auto max-w-[1440px] px-4 py-7 md:px-8">
-      {!slides.length && <h1 className="mb-5 text-4xl font-extrabold">Киноны сан</h1>}
-      {catalog && <Link href="/kinonuud" className="mb-4 inline-flex rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-bold">Нийт {new Intl.NumberFormat("mn-MN").format(movieCount)} кино</Link>}
+      {!slides.length && <h1 className="mb-5 text-4xl font-extrabold"><T text="Киноны сан"/></h1>}
+      {catalog && <Link href="/kinonuud" className="mb-4 inline-flex rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-bold"><T text="Нийт {n} кино" count={movieCount}/></Link>}
       <form action="/search" className="flex max-w-xl gap-2">
-        <input name="q" aria-label="Киноны нэр" placeholder="Киноны нэрээр хайх" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#111319] px-4 py-3 text-sm outline-none focus:border-[#e50914]"/>
-        <button className="rounded-lg bg-[#e50914] px-5 text-sm font-bold">Хайх</button>
+        <SearchInput name="q" aria-label="Киноны нэр" placeholder="Киноны нэрээр хайх" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#111319] px-4 py-3 text-sm outline-none focus:border-[#e50914]"/>
+        <button className="rounded-lg bg-[#e50914] px-5 text-sm font-bold"><T text="Хайх"/></button>
       </form>
     </div>
     <div className="mx-auto grid max-w-[1440px] gap-9 px-4 md:px-8">
@@ -120,8 +121,8 @@ export default async function HomePage({ params }: { params: Promise<{ key: stri
             </Link></li>;
           })}
         </HorizontalShelf>)}
-      {!catalog ? <div role="status" className="text-sm text-white/65"><p>Киноны жагсаалтыг түр ачаалж чадсангүй.</p><form action="/"><button className="mt-2 underline">Дахин ачаалах</button></form></div> :
-        !recent.length && <p className="text-sm text-white/65">Одоогоор кино нэмэгдээгүй байна.</p>}
+      {!catalog ? <div role="status" className="text-sm text-white/65"><p><T text="Киноны жагсаалтыг түр ачаалж чадсангүй."/></p><form action="/"><button className="mt-2 underline"><T text="Дахин ачаалах"/></button></form></div> :
+        !recent.length && <p className="text-sm text-white/65"><T text="Одоогоор кино нэмэгдээгүй байна."/></p>}
     </div>
   </main>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "@/i18n/provider";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -7,6 +8,7 @@ import MoviePoster from "@/components/movie-poster";
 type Movie = { id: string; tmdbId: number; slug: string; titleMn: string | null; titleEn: string; year: number | null; createdAt: string | Date };
 type Page = { items: Movie[]; nextCursor: string | null };
 export default function MovieGrid({ initial }: { initial: Page }) {
+  const { t } = useLocale();
   const [items, setItems] = useState(initial.items);
   const [cursor, setCursor] = useState(initial.nextCursor);
   const [busy, setBusy] = useState(false);
@@ -36,5 +38,5 @@ export default function MovieGrid({ initial }: { initial: Page }) {
       <h2 className="mt-2 line-clamp-2 text-sm font-semibold group-hover:text-[#e50914]">{movie.titleEn}</h2>
       <p className="mt-1 text-xs text-white/40">{movie.year || "—"}</p>
     </Link>)}
-  </div><div ref={sentinel} className="flex min-h-20 items-center justify-center text-xs text-white/40">{busy ? "Ачаалж байна..." : cursor ? "" : items.length ? "Бүх кино ачааллаа." : "Одоогоор кино нэмэгдээгүй байна."}</div></>;
+  </div><div ref={sentinel} className="flex min-h-20 items-center justify-center text-xs text-white/40">{busy ? t("Ачаалж байна...") : cursor ? "" : items.length ? t("Бүх кино ачааллаа.") : t("Одоогоор кино нэмэгдээгүй байна.")}</div></>;
 }

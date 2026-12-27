@@ -1,3 +1,4 @@
+import { T } from "@/i18n/provider";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -63,15 +64,15 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
             <h1 className="text-3xl font-extrabold md:text-5xl">{title}</h1>
             <div className="mt-4 flex flex-wrap gap-3 text-sm text-white/80">
               {movie.year && <span>{movie.year}</span>}
-              {movie.runtime && <span>{movie.runtime} мин</span>}
+              {movie.runtime && <span>{movie.runtime} <T text="мин"/></span>}
               {movie.rating !== null && <span className="font-bold text-amber-300">TMDB {movie.rating.toFixed(1)} / 10</span>}
               {movie.quality && <span>{movie.quality}</span>}
             </div>
             {movie.genres.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{movie.genres.map(genre =>
-              <li key={genre} className="rounded-full border border-white/20 px-3 py-1 text-xs">{genre}</li>)}</ul>}
+              <li key={genre} className="rounded-full border border-white/20 px-3 py-1 text-xs"><T text={genre}/></li>)}</ul>}
             <MovieSynopsis key={movie.slug} slug={movie.slug} english={movie.descEn} mongolian={movie.descMn}
               inline={Boolean(process.env.GOOGLE_TRANSLATE_SCRIPT_URL && process.env.GOOGLE_TRANSLATE_SCRIPT_TOKEN)}/>
-            {movie.directors.length > 0 && <p className="mt-4 text-sm text-white/70"><strong className="text-white">Найруулагч</strong> · {movie.directors.join(", ")}</p>}
+            {movie.directors.length > 0 && <p className="mt-4 text-sm text-white/70"><strong className="text-white"><T text="Найруулагч"/></strong> · {movie.directors.join(", ")}</p>}
           </div>
         </div>
       </div>
@@ -86,7 +87,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
         ) : <MoviePlayer tmdbId={movie.tmdbId} embedUrl={movie.embedUrl} title={title}/>}
       </div>
       {cast.length > 0 && <section className="mt-10">
-        <h2 className="mb-4 text-xl font-extrabold">Жүжигчид</h2>
+        <h2 className="mb-4 text-xl font-extrabold"><T text="Жүжигчид"/></h2>
         <ul className="flex gap-3 overflow-x-auto pb-3">
           {cast.map((person, index) => <li key={`${person.id}-${index}`} className="w-32 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111319]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -96,7 +97,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
           </li>)}
         </ul>
       </section>}
-      {movie.descSource && <p className="mt-6 text-xs text-white/50">Эх сурвалж · <a href={movie.descSource} target="_blank" rel="noreferrer" className="underline">TMDB</a></p>}
+      {movie.descSource && <p className="mt-6 text-xs text-white/50"><T text="Эх сурвалж ·"/> <a href={movie.descSource} target="_blank" rel="noreferrer" className="underline">TMDB</a></p>}
     </div>
   </main>;
 }

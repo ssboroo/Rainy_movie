@@ -1,3 +1,4 @@
+import { T, LanguageProvider } from "@/i18n/provider";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
 import "./globals.css";
@@ -27,14 +28,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         gtag("config", "G-P6PBJ2G5LL", { allow_google_signals: false, allow_ad_personalization_signals: false });
       }
     `}</Script>
-    <PwaRegister/><SiteHeader/>{children}
+    <LanguageProvider><PwaRegister/><SiteHeader/>{children}
     <footer className="border-t border-white/10 bg-[#101014] px-5 py-7">
       <div className="mx-auto max-w-[1440px] md:px-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-bold">2026 Created by Boro</p>
-          <Link href="/medeelel" className="text-xs text-white/65 hover:text-white">Сайтын тухай</Link>
+          <Link href="/medeelel" className="text-xs text-white/65 hover:text-white"><T text="Сайтын тухай"/></Link>
         </div>
       </div>
-    </footer>
+    </footer></LanguageProvider>
   </body></html>;
 }
