@@ -1,4 +1,4 @@
-import { origin, locales, localized } from "../i18n/routing";
+import { origin, locales, localized, alternates } from "../i18n/routing";
 
 export const batchSize = 500;
 export const xml = (content: string) => new Response('<?xml version="1.0" encoding="UTF-8"?>' + content, {
@@ -12,6 +12,11 @@ export function sitemapIndex(count: number) {
 export function sitemapPart(first: boolean, movies: {slug: string}[]) {
   const paths = first ? ["/","/kinonuud","/series","/tv-show","/iluu-uzsen","/medeelel"] : [];
   for (const movie of movies) paths.push("/kino/" + encodeURIComponent(movie.slug));
-  return '<urlset ' + namespace + '>' + paths.map(path => locales.map(lang =>
-    '<url><loc>' + origin + localized(lang, path) + '</loc></url>').join("")).join("") + '</urlset>';
+  const urls = paths.flatMap(path => {
+    const languageLinks = Object.entries(alternates("mn", path).languages)
+      .map(([code, href]) => `<xhtml:link rel="alternate" hreflang="${code}" href="${href}"/>`)
+      .join("");
+    return locales.map(lang => `<url><loc>${origin + localized(lang, path)}</loc>${languageLinks}</url>`);
+  });
+  return '<urlset ' + namespace + ' xmlns:xhtml="http://www.w3.org/1999/xhtml">' + urls.join("") + '</urlset>';
 }
