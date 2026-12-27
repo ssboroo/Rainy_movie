@@ -1,7 +1,7 @@
 "use client";
 import { useLocale } from "@/i18n/provider";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { useEffect, useRef, useState } from "react";
 import MoviePoster from "@/components/movie-poster";
 

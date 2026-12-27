@@ -1,3 +1,4 @@
+import { locales } from "@/i18n/routing";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   pending.set(movie.id, job);
   try {
     const translation = await job;
-    revalidatePath(`/kino/${slug}`);
+    for (const lang of locales) revalidatePath(`/${lang}/kino/${slug}`);
     return NextResponse.json({ translation });
   }
   catch { return NextResponse.json({ error: "Сайт дотор түр орчуулж чадсангүй." }, { status: 502 }); }

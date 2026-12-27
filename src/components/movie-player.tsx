@@ -1,57 +1,114 @@
 "use client";
-import { useLocale } from "@/i18n/provider";
 
 import { useEffect, useRef, useState } from "react";
+import { Play, RotateCcw } from "lucide-react";
+import { useLocale } from "@/i18n/provider";
 import FullscreenPlayer from "@/components/fullscreen-player";
 
-type Props = { tmdbId: number; embedUrl: string; title: string };
-type Source = "primary" | "backup";
-const backupUrl = (id: number) => `https://bingeapi.st/embed/movie/${encodeURIComponent(String(id))}`;
+function track(event: string, source: string) {
+  const analytics = window as Window & { gtag?: (...args: unknown[]) => void };
+  analytics.gtag?.("event", event, { player_source: source });
+}
+function countPlay(slug: string) {
+  const key = "kinomon.play." + slug;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {}
+  void fetch("/api/movies/" + encodeURIComponent(slug) + "/view", { method: "POST", keepalive: true }).catch(() => {});
+}
 
-export default function MoviePlayer({ tmdbId, embedUrl, title }: Props) {
+export function NativePlayer({ src, title, slug, subtitle }: {
+  src: string; title: string; slug: string; subtitle: string | null;
+}) {
   const { t } = useLocale();
-  const [source, setSource] = useState<Source>("primary");
   const [failed, setFailed] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scrollPosition = useRef(0);
+  const ref = useRef<HTMLVideoElement>(null);
+  const started = useRef(false);
+  const positionKey = "kinomon.resume." + slug;
+  const last = useRef(0);
+  return <FullscreenPlayer>
+    <video ref={ref} controls playsInline preload="metadata" src={src} aria-label={title}
+      className="h-full w-full bg-black object-contain"
+      onLoadedMetadata={event => {
+        const video = event.currentTarget;
+        try {
+          const saved = Number(localStorage.getItem(positionKey));
+          if (saved > 5 && saved < video.duration - 10) video.currentTime = saved;
+        } catch {}
+      }}
+      onPlaying={() => {
+        setFailed(false);
+        if (started.current) return;
+        started.current = true;
+        track("video_start", "native");
+        countPlay(slug);
+      }}
+      onTimeUpdate={event => {
+        const time = event.currentTarget.currentTime;
+        if (Math.abs(time - last.current) < 5) return;
+        last.current = time;
+        try { localStorage.setItem(positionKey, String(Math.floor(time))); } catch {}
+      }}
+      onEnded={() => {
+        track("video_complete", "native");
+        try { localStorage.removeItem(positionKey); } catch {}
+      }}
+      onError={() => { setFailed(true); track("player_error", "native"); }}>
+      {subtitle && <track kind="subtitles" src={subtitle} srcLang="mn" label="Монгол" default/>}
+    </video>
+    {failed && <button className="absolute inset-0 m-auto h-fit w-fit rounded-xl bg-red-700 px-5 py-3"
+      onClick={() => { setFailed(false); ref.current?.load(); }}>{t("Дахин оролдох")}</button>}
+  </FullscreenPlayer>;
+}
 
-  function clearTimer() { if (timer.current) clearTimeout(timer.current); timer.current = null; }
-  function startWatchdog() {
-    clearTimer();
-    timer.current = setTimeout(() => {
-      setSource(current => current === "primary" ? "backup" : current);
-      if (source === "backup") setFailed(true);
-    }, 4000);
-  }
-  function switchSource(next: Source) {
-    clearTimer();
-    setFailed(false);
-    setSource(next);
-    startWatchdog();
-  }
+type Props = { tmdbId: number; embedUrl: string; title: string; poster?: string | null };
+export default function MoviePlayer({ tmdbId, embedUrl, title, poster }: Props) {
+  const { t } = useLocale();
+  const [source, setSource] = useState<"primary" | "backup">("primary");
+  const [phase, setPhase] = useState<"idle" | "loading" | "slow" | "loaded" | "failed">("idle");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    scrollPosition.current = window.scrollY;
-    startWatchdog();
-    return () => { clearTimer(); };
-  // A new iframe is mounted when the selected source changes.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source]);
+    if (phase !== "loading") return;
+    const timer = setTimeout(() => { setPhase("slow"); track("player_slow", source); }, 12000);
+    return () => clearTimeout(timer);
+  }, [attempt, phase, source]);
 
-  function closeError() { window.scrollTo({ top: scrollPosition.current, behavior: "instant" }); }
-  const src = source === "primary" ? embedUrl : backupUrl(tmdbId);
-
+  function start(next: typeof source) {
+    track(phase === "idle" ? "embed_requested" : next === source ? "embed_retry" : "embed_switch", next);
+    setSource(next);
+    setAttempt(value => value + 1);
+    setPhase("loading");
+  }
+  const src = source === "primary" ? embedUrl : "https://bingeapi.st/embed/movie/" + tmdbId;
   return <section className="w-full">
     <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-xs uppercase tracking-[.18em] text-white/45">{t("Тоглуулах сервер")}</p>
-      <div className="flex gap-2">
-        <button onClick={() => switchSource("primary")} aria-pressed={source === "primary"} className={`rounded-md border px-3 py-2 text-xs ${source === "primary" ? "border-[#e50914] bg-[#e50914]/15 text-white" : "border-white/15 text-white/55"}`}>{t("Үндсэн сервер")}</button>
-        <button onClick={() => switchSource("backup")} aria-pressed={source === "backup"} className={`rounded-md border px-3 py-2 text-xs ${source === "backup" ? "border-[#e50914] bg-[#e50914]/15 text-white" : "border-white/15 text-white/55"}`}>{t("Нөөц сервер")}</button>
+      <p className="text-sm font-bold text-white/70">{t("Тоглуулах сервер")}</p>
+      <div className="flex flex-wrap gap-2">
+        {(["primary","backup"] as const).map(name => <button key={name} type="button" aria-pressed={name === source}
+          onClick={() => { if (name !== source || phase === "idle") start(name); }}
+          className="rounded-full border border-white/20 px-4 py-2 text-sm aria-pressed:border-red-500 aria-pressed:bg-red-500/15">
+          {t(name === "primary" ? "Үндсэн сервер" : "Нөөц сервер")}</button>)}
+        {phase !== "idle" && <button type="button" className="rounded-full border border-white/20 px-3"
+          aria-label={t("Дахин оролдох")} onClick={() => start(source)}><RotateCcw size={16}/></button>}
       </div>
     </div>
+    {(phase === "slow" || phase === "failed") && <div role="status" className="mb-3 flex flex-wrap gap-3 text-sm">
+      {t(phase === "failed" ? "Видео тоглуулах сервер холбогдсонгүй." : "Удаан ачаалж байна…")}
+      <button className="underline" onClick={() => start(source === "primary" ? "backup" : "primary")}>{t("Нөгөө серверээр оролдох")}</button>
+    </div>}
     <FullscreenPlayer>
-    {failed ? <div className="flex h-full flex-col items-center justify-center gap-4 rounded-xl border border-white/10 bg-[#111319] p-6 text-center"><p>{t("Видео тоглуулах сервер холбогдсонгүй.")}</p><button onClick={() => { setFailed(false); switchSource(source === "primary" ? "backup" : "primary"); }} className="rounded-md bg-[#e50914] px-5 py-3 text-sm font-bold">{t("Нөгөө серверээр оролдох")}</button><button onClick={closeError} className="text-xs text-white/45">{t("Хуудасны байрлалыг хадгалах")}</button></div> :
-        <iframe key={source} src={src} title={title} className="h-full w-full" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={clearTimer} onError={() => { if (source === "primary") switchSource("backup"); else setFailed(true); }}/>
-    }
+      {phase === "idle" || phase === "failed" ? <button type="button" onClick={() => start(source)}
+        className="relative grid h-full w-full place-items-center overflow-hidden bg-zinc-950">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {poster && <img src={poster} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-40" alt=""/>}
+        <span className="relative flex items-center gap-2 rounded-full bg-[#e50914] px-6 py-3 font-bold">
+          <Play fill="currentColor" size={18}/>{t(phase === "idle" ? "Кино үзэх" : "Дахин оролдох")}</span></button> :
+        <iframe key={attempt} src={src} title={title} className="h-full w-full"
+          allow="autoplay; fullscreen; encrypted-media; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation"
+          allowFullScreen referrerPolicy="strict-origin-when-cross-origin"
+          onLoad={() => { setPhase("loaded"); track("embed_loaded", source); }}
+          onError={() => { setPhase("failed"); track("player_error", source); }}/>}
     </FullscreenPlayer>
   </section>;
 }

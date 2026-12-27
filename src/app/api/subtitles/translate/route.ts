@@ -1,3 +1,4 @@
+import { locales } from "@/i18n/routing";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -78,6 +79,6 @@ export async function PUT(request: NextRequest) {
   catch (error) { return NextResponse.json({ error: (error as Error).message }, { status: 400 }); }
   const saved = await prisma.movie.updateMany({ where: { slug: body.slug.trim(), status: "live" }, data: { subtitleVtt: body.vtt } });
   if (!saved.count) return NextResponse.json({ error: "Нийтлэгдсэн кино олдсонгүй." }, { status: 404 });
-  revalidatePath(`/kino/${body.slug.trim()}`);
+  for (const lang of locales) revalidatePath(`/${lang}/kino/${body.slug.trim()}`);
   return NextResponse.json({ published: true });
 }

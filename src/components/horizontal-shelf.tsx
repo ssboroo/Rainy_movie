@@ -1,7 +1,7 @@
 "use client";
 import { useLocale } from "@/i18n/provider";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useId, useRef, type ReactNode } from "react";
 

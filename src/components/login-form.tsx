@@ -1,7 +1,7 @@
 "use client";
 import { useLocale } from "@/i18n/provider";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 export default function LoginForm(){
   const { t } = useLocale();

@@ -1,3 +1,5 @@
+import { localeTags } from "../i18n/routing";
+import type { Locale } from "../i18n/messages";
 const api = "https://api.themoviedb.org/3";
 
 export const seriesGenres = {
@@ -36,10 +38,10 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}): Promi
   return response.json() as Promise<T>;
 }
 
-export async function discoverTv(kind: "series" | "show", input: { genre: string; country: string; page: number; sort: string; year?: number }) {
+export async function discoverTv(kind: "series" | "show", input: { genre: string; country: string; page: number; sort: string; year?: number; lang?: Locale }) {
   const shows = Object.keys(showGenres).join("|");
   return tmdb<DiscoverResult>("/discover/tv", {
-    include_adult: "false", include_null_first_air_dates: "false",
+    language: localeTags[input.lang ?? "en"], include_adult: "false", include_null_first_air_dates: "false",
     page: String(input.page), sort_by: input.sort === "latest" ? "first_air_date.desc" : "popularity.desc",
     ...(input.year ? { first_air_date_year: String(input.year) } : {}),
     ...(input.country ? { with_origin_country: input.country } : {}),
@@ -49,14 +51,14 @@ export async function discoverTv(kind: "series" | "show", input: { genre: string
   });
 }
 
-export function getTvDetails(id: string) {
-  return tmdb<TvEntry>(`/tv/${id}`);
+export function getTvDetails(id: string, lang: Locale = "en") {
+  return tmdb<TvEntry>(`/tv/${id}`, { language: localeTags[lang] });
 }
 
 type TvSeason = { episodes: { id: number; episode_number: number; name: string; air_date?: string | null }[] };
 
-export function getTvSeason(id: string, season: number) {
-  return tmdb<TvSeason>(`/tv/${id}/season/${season}`);
+export function getTvSeason(id: string, season: number, lang: Locale = "en") {
+  return tmdb<TvSeason>(`/tv/${id}/season/${season}`, { language: localeTags[lang] });
 }
 
 export function tvImage(path: string | null, size: "w342" | "w780" = "w342") {

@@ -1,7 +1,7 @@
 "use client";
 import { useLocale } from "@/i18n/provider";
 import { useEffect,useState } from "react";
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { Bookmark } from "lucide-react";
 export default function WatchlistButton({id,title,poster}:{id:string;title:string;poster?:string}){
   const { t } = useLocale();

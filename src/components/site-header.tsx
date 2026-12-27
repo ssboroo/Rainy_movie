@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { Globe2, ChevronDown } from "lucide-react";
+import Link from "@/components/local-link";
+import { Globe2, ChevronDown, Bookmark } from "lucide-react";
 import { usePathname } from "next/navigation";
 import CoffeeButton from "@/components/coffee-button";
 import { languages, useLocale } from "@/i18n/provider";
@@ -13,7 +13,7 @@ const links = [
 
 export default function SiteHeader() {
   const { locale, change, t } = useLocale();
-  const path = usePathname();
+  const path = usePathname().slice(locale.length + 1) || "/";
   return <header className="sticky top-0 z-30 border-b border-white/10 bg-[#08090c]/95 backdrop-blur-xl">
     <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 px-3 py-2 md:px-8 xl:min-h-16 xl:gap-x-8">
       <Link href="/" className="text-lg font-black tracking-[.13em] sm:text-xl">KINO<span className="text-[#e50914]">MON</span></Link>
@@ -22,6 +22,7 @@ export default function SiteHeader() {
           className="border-b-2 border-transparent py-1 hover:text-white aria-[current=page]:border-[#e50914] aria-[current=page]:text-white">{t(label)}</Link>)}
       </nav>
       <div className="order-2 ml-auto flex items-center gap-2 xl:order-3">
+        <Link href="/my-list" aria-label={t("Миний жагсаалт")} className="p-1 hover:text-red-400"><Bookmark size={19}/></Link>
         <CoffeeButton/>
         <label className="relative flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-2.5 text-xs font-bold hover:bg-white/10 focus-within:ring-2 focus-within:ring-white">
           <Globe2 size={15} aria-hidden="true"/>

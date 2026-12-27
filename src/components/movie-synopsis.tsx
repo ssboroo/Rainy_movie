@@ -1,7 +1,15 @@
 "use client";
 import { useLocale } from "@/i18n/provider";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+// Only use an already installed browser model. Never fetch a model or send text in the background.
+type LocalTranslator = {
+  availability(options: { sourceLanguage: string; targetLanguage: string }): Promise<string>;
+  create(options: { sourceLanguage: string; targetLanguage: string }): Promise<{
+    translate(text: string): Promise<string>; destroy(): void;
+  }>;
+};
 
 export default function MovieSynopsis({ slug, english, mongolian, inline }: {
   slug: string; english: string | null; mongolian: string | null; inline: boolean;
@@ -14,6 +22,30 @@ export default function MovieSynopsis({ slug, english, mongolian, inline }: {
   const googleUrl = english ? `https://translate.google.com/?${new URLSearchParams({ sl: "en", tl: locale === "en" ? "mn" : locale, text: english, op: "translate" })}` : "";
 
   const local = locale === "mn" || locale === "en";
+  const [automatic, setAutomatic] = useState("");
+  useEffect(() => {
+    const engine = (window as Window & { Translator?: LocalTranslator }).Translator;
+    if (!engine || locale === "en" || !english || mongolian && locale === "mn") return;
+    const options = { sourceLanguage: "en", targetLanguage: locale };
+    let cancelled = false;
+    async function run(api: LocalTranslator, text: string) {
+      if (await api.availability(options) !== "available" || cancelled) return;
+      const model = await api.create(options);
+      try {
+        if (cancelled) return;
+        const result = await model.translate(text);
+        if (!cancelled && result.trim()) setAutomatic(result);
+      } finally { model.destroy(); }
+    }
+    void run(engine, english).catch(() => {});
+    return () => { cancelled = true; };
+  }, [english, locale, mongolian]);
+  if (automatic) return <section className="mt-5" aria-label={t("Киноны тайлбар")}>
+    <p lang={locale} className="max-w-3xl whitespace-pre-line text-sm leading-7 text-white/80">{automatic}</p>
+    <button className="mt-3 text-xs font-bold text-white/70 underline" onClick={() => setAutomatic("")}>
+      {t("Автомат орчуулга")} · {t("Англи эх")}
+    </button>
+  </section>;
   async function showTranslation() {
     if (translation) { setShowMn(true); return; }
     setBusy(true);

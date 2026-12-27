@@ -1,4 +1,4 @@
-const offlineCache = "kinomon-offline-v1";
+const offlineCache = "kinomon-offline-v2";
 const offlinePage = "/offline.html";
 const assets = [offlinePage, "/icon-192.png", "/icon-512.png"];
 
@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
-    if (["/admin", "/auth", "/login", "/my-list"].some(path => url.pathname === path || url.pathname.startsWith(path + "/"))) return;
+    if (["/admin", "/auth", "/login", "/my-list"].some(path => url.pathname === path || url.pathname.startsWith(path + "/") || url.pathname.endsWith(path))) return;
     event.respondWith(fetch(request).catch(async () => (await caches.match(offlinePage)) ?? Response.error()));
     return;
   }

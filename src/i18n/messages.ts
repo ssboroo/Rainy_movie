@@ -4,6 +4,11 @@ const index = { en: 0, ru: 1, zh: 2, ko: 3 } as const;
 
 // The Mongolian source is the fallback. Row order is English, Russian, Simplified Chinese, Korean.
 export const messages: Record<string, [string, string, string, string]> = {
+  "Энэ төхөөрөмж дээр хадгалсан": ["Saved on this device", "Сохранено на этом устройстве", "保存在此设备上", "이 기기에 저장됨"],
+  "Удаан ачаалж байна…": ["Still loading…", "Загрузка занимает больше времени…", "加载较慢，请稍候…", "로딩이 지연되고 있습니다…"],
+  "Автомат орчуулга": ["Machine translation", "Машинный перевод", "机器翻译", "자동 번역"],
+  "Дэлгэрэнгүй": ["Details", "Подробнее", "详情", "상세 정보"],
+  "Төстэй кино": ["More like this", "Похожие фильмы", "相似电影", "비슷한 영화"],
   "Хэл сонгох": ["Choose language", "Выбрать язык", "选择语言", "언어 선택"],
   "Үндсэн цэс": ["Main menu", "Главное меню", "主菜单", "주 메뉴"],
   "Нүүр": ["Home", "Главная", "首页", "홈"],

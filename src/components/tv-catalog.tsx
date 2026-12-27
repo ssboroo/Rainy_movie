@@ -1,12 +1,13 @@
+import type { Locale } from "@/i18n/messages";
 import { T, LocalNav } from "@/i18n/provider";
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { Clapperboard, ChevronLeft, ChevronRight } from "lucide-react";
 import { catalogYear, catalogYears } from "@/lib/catalog-year";
 import { discoverTv, seriesGenres, showGenres, tvCountries, tvImage } from "@/lib/tv-catalog";
 
 export type TvSearch = { genre?: string; country?: string; page?: string; sort?: string; year?: string };
 
-export default async function TvCatalog({ kind, search }: { kind: "series" | "show"; search: TvSearch }) {
+export default async function TvCatalog({ kind, search, lang }: { lang: Locale; kind: "series" | "show"; search: TvSearch }) {
   const path = kind === "series" ? "/series" : "/tv-show";
   const title = kind === "series" ? "Цуврал" : "ТВ шоу";
   const genres: Record<string, string> = kind === "series" ? seriesGenres : showGenres;
@@ -16,7 +17,7 @@ export default async function TvCatalog({ kind, search }: { kind: "series" | "sh
   const sort = search.sort === "latest" ? "latest" : "popular";
   const requested = Number(search.page ?? 1);
   const page = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, 500) : 1;
-  const catalog = await discoverTv(kind, { genre, country, sort, page, year }).catch(() => null);
+  const catalog = await discoverTv(kind, { lang, genre, country, sort, page, year }).catch(() => null);
 
   function href(nextPage: number) {
     const query = new URLSearchParams({ page: String(nextPage), sort });
@@ -35,7 +36,7 @@ export default async function TvCatalog({ kind, search }: { kind: "series" | "sh
             className={`rounded-full px-4 py-2 text-sm font-bold ${path === url ? "bg-[#e50914] text-white" : "bg-white/10 hover:bg-white/15"}`}><T text={label}/></Link>)}
       </div>
     </div>
-    <form action={path} className="mb-8 grid gap-3 rounded-xl border border-white/10 bg-[#111319] p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] sm:items-end">
+    <form action={`/${lang}${path}`} className="mb-8 grid gap-3 rounded-xl border border-white/10 bg-[#111319] p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] sm:items-end">
       <label className="grid gap-1.5 text-sm"><T text="Төрөл"/>
         <select name="genre" defaultValue={genre} className="rounded-lg border border-white/15 bg-[#08090c] px-3 py-2.5">
           <option value=""><T text="Бүх төрөл"/></option>

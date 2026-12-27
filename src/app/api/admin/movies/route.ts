@@ -1,3 +1,4 @@
+import { locales } from "@/i18n/routing";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -22,7 +23,7 @@ export async function PATCH(request: NextRequest) {
   const descMn = body.descMn?.trim() ?? movie.descMn;
   if (body.action === "publish" && (!movie.posterUrl || !descMn)) return NextResponse.json({ error: "Poster and Mongolian description are required" }, { status: 422 });
   const updated = await prisma.movie.update({ where: { id: body.id }, data: { titleMn, descMn, status: body.action === "publish" ? MovieStatus.live : MovieStatus.draft } });
-  revalidatePath(`/kino/${updated.slug}`);
-  revalidatePath("/home-isr/index");
+  for (const lang of locales) revalidatePath(`/${lang}/kino/${updated.slug}`);
+  for (const lang of locales) revalidatePath("/" + lang);
   return NextResponse.json({ item: updated });
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useLocale } from "@/i18n/provider";
 import { useEffect,useState } from "react";
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { Bookmark,Trash2 } from "lucide-react";
 type Saved={imdb_id:string;title:string;poster_url:string|null};
 export default function WatchlistPage(){

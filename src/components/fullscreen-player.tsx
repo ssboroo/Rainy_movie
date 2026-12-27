@@ -70,6 +70,6 @@ export default function FullscreenPlayer({ children }: { children: ReactNode }) 
         {large ? t("Бүтэн дэлгэцээс гарах") : t("Бүтэн дэлгэц")}
       </button>
     </div>
-    <div className="kinomon-player-media aspect-video min-h-0 bg-black">{children}</div>
+    <div className="kinomon-player-media relative aspect-video min-h-0 bg-black">{children}</div>
   </div>;
 }

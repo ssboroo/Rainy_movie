@@ -1,33 +1,28 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
 import { languages, translate, type Locale } from "./messages";
 
+import { localized, isLocale } from "./routing";
+import { useRouter } from "next/navigation";
 export { languages };
-const key = "kinomon.locale";
-const valid = (value: string | null): value is Locale => !!value && Object.hasOwn(languages, value);
-const LocaleContext = createContext({ locale: "mn" as Locale, change: (value: string) => { void value; } });
+const LocaleContext = createContext<{locale: Locale; change: (value: string) => void}>({ locale: "mn", change: () => {} });
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Use the same initial locale on the server and client so ISR stays shared.
-  const [locale, setLocale] = useState<Locale>("mn");
-  useEffect(() => {
-    const sync = (event?: StorageEvent) => {
-      if (event && event.key !== null && event.key !== key) return;
-      try {
-        const value = localStorage.getItem(key);
-        setLocale(valid(value) ? value : "mn");
-      } catch { /* Storage is optional in private browsing. */ }
-    };
-    sync();
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
-  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+export function LanguageProvider({ children, locale }: { children: ReactNode; locale: Locale }) {
+  const router = useRouter();
   function change(value: string) {
-    if (!valid(value)) return;
-    setLocale(value);
-    try { localStorage.setItem(key, value); } catch { /* Keep the in-memory choice. */ }
+    if (!isLocale(value) || value === locale) return;
+    try {
+      document.cookie = "kinomon_lang=" + value + "; Max-Age=31536000; Path=/; SameSite=Lax";
+    } catch { /* The URL remains authoritative when cookies are blocked. */ }
+    const path = localized(value, window.location.pathname);
+    const query = new URLSearchParams(location.search);
+    const search = document.querySelector<HTMLInputElement>('main input[name="q"]');
+    if (search && path.endsWith("/search")) query.set("q", search.value);
+    if (search && !path.endsWith("/search") && search.value) {
+      try { sessionStorage.setItem("kinomon.draft", search.value); } catch {}
+    }
+    router.replace(path + (query.size ? "?" + query : "") + location.hash, { scroll: false });
   }
   return <LocaleContext.Provider value={{ locale, change }}>{children}</LocaleContext.Provider>;
 }
@@ -44,7 +39,13 @@ export function T({ text, count }: { text: string; count?: number }) {
 
 export function SearchInput(props: ComponentProps<"input">) {
   const { t } = useLocale();
-  return <input {...props} aria-label={t("Киноны нэр")} placeholder={t(props.placeholder ?? "")}/>;
+  return <input ref={input => {
+    if (!input || props.defaultValue !== undefined || input.value) return;
+    try {
+      input.value = sessionStorage.getItem("kinomon.draft") || "";
+      sessionStorage.removeItem("kinomon.draft");
+    } catch {}
+  }} {...props} aria-label={t("Киноны нэр")} placeholder={t(props.placeholder ?? "")}/>;
 }
 
 export function LocalNav(props: ComponentProps<"nav">) {

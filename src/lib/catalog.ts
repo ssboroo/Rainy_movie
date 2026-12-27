@@ -122,17 +122,17 @@ export async function getMovie(id:string,type:Kind="movie"):Promise<Movie|null>{
   }catch{return null;}
 }
 
-export async function getRecentFeaturedMovieIds(now = new Date()): Promise<number[]> {
+export async function getRecentFeaturedMovies(language: string, now = new Date()) {
   const cutoff = new Date(now.getTime() - 90 * 86400_000).toISOString().slice(0, 10);
   const today = now.toISOString().slice(0, 10);
   const sources = await Promise.allSettled([
-    tmdb("/trending/movie/week", { language: "en-US" }),
-    tmdb("/movie/now_playing", { page: "1", language: "en-US" }),
-    tmdb("/movie/now_playing", { page: "2", language: "en-US" })
+    tmdb("/trending/movie/week", { language }),
+    tmdb("/movie/now_playing", { page: "1", language }),
+    tmdb("/movie/now_playing", { page: "2", language })
   ]);
-  const ids = sources.flatMap(source => source.status === "fulfilled" ? source.value?.results ?? [] : [])
+  const matches = sources.flatMap(source => source.status === "fulfilled" ? source.value?.results ?? [] : [])
     .filter(item => !item.adult && item.backdrop_path && typeof item.id === "number"
       && item.release_date && item.release_date >= cutoff && item.release_date <= today)
-    .map(item => item.id as number);
-  return [...new Set(ids)];
+    .map(item => [item.id as number, { title: item.title?.trim(), overview: item.overview?.trim() }] as const);
+  return new Map(matches);
 }

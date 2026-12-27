@@ -1,8 +1,8 @@
 "use client";
 import { useLocale } from "@/i18n/provider";
 import {useEffect,useState} from "react";
-import Link from "next/link";
-import {Search,LoaderCircle,ChevronLeft,ChevronRight,Film,Tv} from "lucide-react";
+import Link from "@/components/local-link";
+import {Search,LoaderCircle,ChevronRight,Film,Tv} from "lucide-react";
 import type {Movie} from "@/lib/types";
 type ApiResult={movies?:Movie[];page?:number;total_pages?:number;total_results?:number};
 export default function MovieSearch({initialType="movie",initialKind="popular"}:{initialType?:"movie"|"series";initialKind?:string}){
