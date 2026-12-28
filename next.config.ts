@@ -4,9 +4,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/:path*", has: [{ type: "host", value: "www.kinomon.cc" }],
       destination: "https://kinomon.cc/:path*", permanent: true },
-      { source: "/", has: [{ type: "cookie", key: "kinomon_lang", value: "(?<lang>mn|en|ru|zh|ko)" }],
-        destination: "/:lang", permanent: false },
-      { source: "/", destination: "/en", permanent: false },
+      { source: "/", destination: "/en", permanent: true },
       { source: "/home-isr/index", destination: "/en", permanent: true },
       { source: "/:section(kino|kinonuud|series|tv-show|iluu-uzsen|medeelel|search|login|my-list|movie|watch)/:path*",
         destination: "/en/:section/:path*", permanent: true }
