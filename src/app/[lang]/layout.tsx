@@ -20,7 +20,7 @@ export const viewport: Viewport = { themeColor: "#08090c", viewportFit: "cover" 
 
 export default async function RootLayout({ children, params }: PageLanguage & { children: React.ReactNode }) {
   const lang = language((await params).lang);
-  return <html lang={lang}><body><Script src="https://www.googletagmanager.com/gtag/js?id=G-P6PBJ2G5LL" strategy="afterInteractive"/>
+  return <html lang={lang}><head><meta name="sideprojectors-verification" content="2f77e648f12284f6c7f1c1c25445767f" /></head><body><Script src="https://www.googletagmanager.com/gtag/js?id=G-P6PBJ2G5LL" strategy="afterInteractive"/>
     <Script id="kinomon-analytics" strategy="afterInteractive">{`
       if (location.hostname === "kinomon.cc") {
         window.dataLayer = window.dataLayer || [];
