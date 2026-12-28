@@ -13,6 +13,6 @@ export function alternates(lang: Locale, path: string) {
   const url = (code: Locale) => origin + localized(code, path);
   return { canonical: url(lang), languages: {
     ...Object.fromEntries(locales.map(code => [code === "zh" ? "zh-Hans" : code, url(code)])),
-    "x-default": url("mn")
+    "x-default": url("en")
   } };
 }

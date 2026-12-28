@@ -17,8 +17,9 @@ const summaries = {
   ko: "장르, 연도, 국가별로 영화와 시리즈, TV 프로그램을 찾아보고 줄거리와 출연진을 확인하세요."
 };
 export function pageMeta(lang: Locale, path: string, label: string, summary?: string | null, image?: string | null): Metadata {
-  const title = label + " · KINOMON";
-  const description = summary?.trim().slice(0, 170) || label + " — " + summaries[lang];
+  const englishHome = lang === "en" && path === "/";
+  const title = englishHome ? "KINOMON — Free Movies & TV Shows Without Ads" : label + " · KINOMON";
+  const description = englishHome ? "Watch free movies and TV shows without ads on KINOMON. Browse by genre, year or country and save favorites to your watchlist." : summary?.trim().slice(0, 170) || label + " — " + summaries[lang];
   const links = alternates(lang, path);
   const images = [image?.startsWith("https://image.tmdb.org/") ? image : origin + "/icon-512.png"];
   return { title, description, alternates: links,

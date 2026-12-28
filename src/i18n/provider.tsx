@@ -6,7 +6,7 @@ import { languages, translate, type Locale } from "./messages";
 import { localized, isLocale } from "./routing";
 import { useRouter } from "next/navigation";
 export { languages };
-const LocaleContext = createContext<{locale: Locale; change: (value: string) => void}>({ locale: "mn", change: () => {} });
+const LocaleContext = createContext<{locale: Locale; change: (value: string) => void}>({ locale: "en", change: () => {} });
 
 export function LanguageProvider({ children, locale }: { children: ReactNode; locale: Locale }) {
   const router = useRouter();
