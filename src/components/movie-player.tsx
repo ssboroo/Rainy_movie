@@ -62,7 +62,7 @@ export function NativePlayer({ src, title, slug, subtitle }: {
 }
 
 type Props = { tmdbId: number; embedUrl: string; title: string; poster?: string | null };
-type Source = "primary" | "backup";
+type Source = "primary" | "backup" | "vidfast";
 type Playback = { source: Source; attempt: number; fallback: boolean; phase: "loading" | "loaded" | "failed" };
 
 export default function MoviePlayer({ tmdbId, embedUrl, title }: Props) {
@@ -71,7 +71,7 @@ export default function MoviePlayer({ tmdbId, embedUrl, title }: Props) {
     source: "backup", attempt: 0, fallback: true, phase: "loading"
   });
   const { source, attempt, phase } = player;
-  const src = source === "primary" ? embedUrl : `https://bingeapi.st/embed/movie/${tmdbId}`;
+  const src = source === "vidfast" ? `https://player.vidfast.vc/movie/${tmdbId}` : source === "primary" ? embedUrl : `https://bingeapi.st/embed/movie/${tmdbId}`;
 
   function failover(current: Playback): Playback {
     if (!current.fallback) return { ...current, phase: "failed" };
@@ -92,17 +92,17 @@ export default function MoviePlayer({ tmdbId, embedUrl, title }: Props) {
   }, [attempt, phase]);
 
   function start(next: Source) {
-    setPlayer(current => ({ source: next, attempt: current.attempt + 1, fallback: true, phase: "loading" }));
+    setPlayer(current => ({ source: next, attempt: current.attempt + 1, fallback: next !== "vidfast", phase: "loading" }));
   }
 
   return <section className="w-full">
     <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
       <p className="text-xs uppercase tracking-[.18em] text-white/60">{t("Тоглуулах сервер")}</p>
       <div className="flex flex-wrap gap-2">
-        {(["backup", "primary"] as const).map(name => <button key={name} type="button"
+        {(["backup", "primary", "vidfast"] as const).map(name => <button key={name} type="button"
           onClick={() => start(name)} aria-pressed={source === name}
           className="rounded-md border border-white/15 px-3 py-2 text-xs aria-pressed:border-red-500 aria-pressed:bg-red-500/15">
-          {name === "backup" ? "BingeAPI" : "VidNext"}
+          {name === "backup" ? "BingeAPI" : name === "vidfast" ? "VidFast" : "VidNext"}
         </button>)}
         <button type="button" onClick={() => start(source)}
           className="rounded-md border border-white/15 px-3 py-2 text-xs">{t("Дахин оролдох")}</button>
