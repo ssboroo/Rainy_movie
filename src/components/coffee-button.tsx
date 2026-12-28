@@ -52,8 +52,8 @@ export default function SupportProjectButton() {
   return <>
     <button type="button" aria-haspopup="dialog" aria-label={supportTitle} onClick={() => { setSelected(0); setMessage(""); dialog.current?.showModal(); dialog.current?.scrollTo(0, 0); }}
       className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#e50914] min-h-9 px-2.5 py-1.5 text-[10px] min-[400px]:text-xs font-extrabold text-white shadow-[0_2px_14px_#e509144d] hover:bg-[#bc0810] focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3.5 sm:py-2">
-      <span aria-hidden="true" className="min-[390px]:hidden">❤️</span>
-      <span aria-hidden="true" className="hidden min-[390px]:inline">{supportTitle}</span>
+      <span aria-hidden="true" className="min-[440px]:hidden">❤️</span>
+      <span aria-hidden="true" className="hidden min-[440px]:inline">{supportTitle}</span>
     </button>
     <dialog ref={dialog} aria-labelledby="coffee-heading" className="m-auto max-h-[92dvh] overflow-y-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-white/20 bg-[#16161d] p-6 text-white shadow-2xl backdrop:bg-black/75">
       <div className="flex items-center justify-between gap-4">
