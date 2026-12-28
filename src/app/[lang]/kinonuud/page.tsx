@@ -1,5 +1,7 @@
 import { pageMeta, language, type PageLanguage } from "@/i18n/seo";
 import { translate } from "@/i18n/messages";
+import { unstable_cache } from "next/cache";
+import { once } from "@/lib/runtime-controls";
 type Filters = { searchParams: Promise<{ genre?: string; page?: string; year?: string }> };
 export async function generateMetadata({ params, searchParams }: PageLanguage & Filters) {
   const lang = language((await params).lang);
@@ -20,6 +22,18 @@ import { prisma } from "@/lib/prisma";
 
 const pageSize = 36;
 
+function loadMovies(page: number, genre: string, year: number | undefined) {
+  return prisma.movie.findMany({
+    where: { status: "live", year, ...(genre ? { genres: { has: movieGenres[genre] } } : {}) },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: (page - 1) * pageSize, take: pageSize + 1,
+    select: { id: true, titleEn: true, slug: true, tmdbId: true, year: true, posterUrl: true }
+  });
+}
+const loadFirstPage = unstable_cache(() => loadMovies(1, "", undefined), ["movie-catalog-first-page"], {
+  revalidate: 60
+});
+
 export default async function MoviesPage({ searchParams, params }: PageLanguage & Filters) {
   const { lang } = await params;
   const search = await searchParams;
@@ -27,11 +41,11 @@ export default async function MoviesPage({ searchParams, params }: PageLanguage 
   const year = catalogYear(search.year);
   const requested = Number(search.page ?? 1);
   const page = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, 10_000) : 1;
-  const movies = await prisma.movie.findMany({
-    where: { status: "live", year, ...(genre ? { genres: { has: movieGenres[genre] } } : {}) },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    skip: (page - 1) * pageSize, take: pageSize + 1,
-    select: { id: true, titleEn: true, slug: true, tmdbId: true, year: true, posterUrl: true }
+  const movies = await once(`movie-catalog:${page}:${genre}:${year ?? ""}`,
+    () => page === 1 && !genre && year === undefined ? loadFirstPage() : loadMovies(page, genre, year)
+  ).catch((error: unknown) => {
+    console.error("Movie catalog unavailable", error instanceof Error ? error.name : typeof error);
+    return null;
   });
   function pageLink(next: number) {
     return `/kinonuud?page=${next}${genre ? `&genre=${genre}` : ""}${year ? `&year=${year}` : ""}`;
@@ -54,16 +68,25 @@ export default async function MoviesPage({ searchParams, params }: PageLanguage 
       {(genre || year) && <Link href="/kinonuud" className="px-2 py-2.5 text-sm text-white/70"><T text="Шүүлт цэвэрлэх"/></Link>}
     </form>
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-      {movies.slice(0, pageSize).map(movie => <li key={movie.id}><Link href={`/kino/${movie.slug}`} className="group block">
+      {movies?.slice(0, pageSize).map(movie => <li key={movie.id}><Link prefetch={false} href={`/kino/${movie.slug}`} className="group block">
         <MoviePoster posterUrl={movie.posterUrl} title={movie.titleEn} year={movie.year}/>
         <h2 className="mt-2 line-clamp-2 text-sm font-bold group-hover:text-red-400">{movie.titleEn}</h2>
       </Link></li>)}
     </ul>
-    {!movies.length && <p className="py-10 text-white/70"><T text="Энэ хуудсанд кино олдсонгүй."/></p>}
+    {movies?.length === 0 && <p className="py-10 text-white/70"><T text="Энэ хуудсанд кино олдсонгүй."/></p>}
+    {!movies && <div role="status" className="py-10 text-white/70">
+      <p><T text="Киноны жагсаалтыг түр ачаалж чадсангүй."/></p>
+      <form action={`/${lang}/kinonuud`} className="mt-2">
+        <input type="hidden" name="page" value={page}/>
+        {genre && <input type="hidden" name="genre" value={genre}/>}
+        {year && <input type="hidden" name="year" value={year}/>}
+        <button className="underline"><T text="Дахин ачаалах"/></button>
+      </form>
+    </div>}
     <LocalNav aria-label="Киноны хуудас" className="mt-8 flex items-center justify-center gap-5 text-sm">
       {page > 1 && <Link href={pageLink(page - 1)}><T text="← Өмнөх"/></Link>}
       <span><T text="{n}-р хуудас" count={page}/></span>
-      {movies.length > pageSize && page < 10_000 && <Link href={pageLink(page + 1)}><T text="Дараах →"/></Link>}
+      {movies && movies.length > pageSize && page < 10_000 && <Link href={pageLink(page + 1)}><T text="Дараах →"/></Link>}
     </LocalNav>
   </main>;
 }
