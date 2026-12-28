@@ -8,7 +8,7 @@ import { languages, useLocale } from "@/i18n/provider";
 
 const links = [
   ["/", "Нүүр"], ["/kinonuud", "Кино"], ["/series", "Цуврал"],
-  ["/tv-show", "ТВ шоу"], ["/iluu-uzsen", "Их үзсэн"], ["/search", "Хайлт"]
+  ["/tv-show", "ТВ шоу"], ["/upcoming", "Upcoming"], ["/iluu-uzsen", "Их үзсэн"], ["/search", "Хайлт"]
 ] as const;
 
 export default function SiteHeader() {
@@ -19,7 +19,7 @@ export default function SiteHeader() {
       <Link href="/" className="text-lg font-black tracking-[.13em] sm:text-xl">KINO<span className="text-[#e50914]">MON</span></Link>
       <nav aria-label={t("Үндсэн цэс")} className="order-3 flex w-full items-center gap-5 overflow-x-auto whitespace-nowrap pt-2 text-sm font-bold text-white/75 shelf-rail xl:order-2 xl:w-auto xl:flex-1 xl:pt-0">
         {links.map(([href,label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-          className="border-b-2 border-transparent py-1 hover:text-white aria-[current=page]:border-[#e50914] aria-[current=page]:text-white">{t(label)}</Link>)}
+          className="border-b-2 border-transparent py-1 hover:text-white aria-[current=page]:border-[#e50914] aria-[current=page]:text-white">{label === "Upcoming" ? ({mn:"Удахгүй",en:"Upcoming",ru:"Скоро",zh:"即将上映",ko:"개봉 예정"}[locale]) : t(label)}</Link>)}
       </nav>
       <div className="order-2 ml-auto flex items-center gap-2 xl:order-3">
         <Link href="/my-list" aria-label={t("Миний жагсаалт")} className="p-1 hover:text-red-400"><Bookmark size={19}/></Link>
