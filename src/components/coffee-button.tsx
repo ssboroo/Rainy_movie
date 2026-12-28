@@ -31,7 +31,7 @@ const walletLabels = {
   ko: ["BNB Smart Chain 네트워크로만 보내세요.", "주소 복사", "지갑 주소가 복사되었습니다.", "주소를 선택하고 복사하세요."]
 };
 
-export default function CoffeeButton() {
+export default function SupportProjectButton() {
   const { t, locale } = useLocale();
   const [notice, copyLabel, copied, failed] = walletLabels[locale];
   const [selected, setSelected] = useState(0);
@@ -50,7 +50,7 @@ export default function CoffeeButton() {
   }
 
   return <>
-    <button type="button" aria-haspopup="dialog" onClick={() => { setSelected(0); setMessage(""); dialog.current?.showModal(); }}
+    <button type="button" aria-haspopup="dialog" onClick={() => { setSelected(0); setMessage(""); dialog.current?.showModal(); dialog.current?.scrollTo(0, 0); }}
       className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#e50914] px-2.5 py-1.5 text-[10px] min-[400px]:text-xs font-extrabold text-white shadow-[0_2px_14px_#e509144d] hover:bg-[#bc0810] focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3.5 sm:py-2">
       {supportTitle}
     </button>
