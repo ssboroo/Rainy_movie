@@ -14,6 +14,14 @@ const networks = [
   { name: "Ethereum", label: "ETH", id: 0 },
   { name: "TRON", label: "TRX · USDT (TRC-20)", id: 2 }
 ];
+const support = {
+  en: ["Support the Project", "If you believe in a free and ad-free internet, you can support this project through the following cryptocurrency wallets."],
+  mn: ["Төслийг дэмжих", "Үнэгүй, зар сурталчилгаагүй интернэтийг дэмждэг бол дараах крипто хэтэвчээр төсөлд хандив өгч болно."],
+  ru: ["Поддержать проект", "Если вы за бесплатный интернет без рекламы, поддержите проект через один из этих криптокошельков."],
+  zh: ["支持项目", "如果您支持免费、无广告的互联网，可以通过以下加密货币钱包支持本项目。"],
+  ko: ["프로젝트 후원", "광고 없는 무료 인터넷을 지지하신다면 아래 암호화폐 지갑으로 프로젝트를 후원하실 수 있습니다."]
+};
+
 const walletLabels = {
   mn: ["Зөвхөн BNB Smart Chain сүлжээгээр илгээнэ үү.", "Хаяг хуулах", "Хэтэвчийн хаягийг хууллаа.", "Хаягийг сонгож хуулна уу."],
   en: ["Send only via BNB Smart Chain.", "Copy address", "Wallet address copied.", "Select and copy the address."],
@@ -48,7 +56,7 @@ export default function CoffeeButton() {
     <dialog ref={dialog} aria-labelledby="coffee-heading" className="m-auto max-h-[92dvh] overflow-y-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-white/20 bg-[#16161d] p-6 text-white shadow-2xl backdrop:bg-black/75">
       <div className="flex items-center justify-between gap-4">
         <h2 id="coffee-heading" className="flex items-center gap-2 text-lg font-extrabold">
-          <Coffee size={20} className="text-red-400" aria-hidden="true"/> {t("Кофе авч өгөх")}
+          <span aria-hidden="true">❤️</span> {support[locale][0]}
         </h2>
         <form method="dialog"><button aria-label={t("Хаах")} className="rounded-full p-2 hover:bg-white/10"><X size={18}/></button></form>
       </div>
@@ -58,11 +66,12 @@ export default function CoffeeButton() {
       </dl>
       <button type="button" onClick={() => copyAccount(false)} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-sm font-bold hover:bg-white/20"><Copy size={15} aria-hidden="true"/> {t("Данс хуулах")}</button>
       <section aria-labelledby="coffee-wallet" className="mt-5 rounded-xl border border-amber-300/25 bg-amber-300/5 p-4">
+        <p className="mb-3 text-sm leading-relaxed text-white/85">{support[locale][1]}</p>
         <div className="grid grid-cols-2 gap-2">
           {networks.map((item, index) => <button key={item.name} type="button" aria-pressed={index === selected}
             onClick={() => { setSelected(index); setMessage(""); }}
             className="rounded-lg bg-white/10 px-1 py-2 text-xs font-bold aria-pressed:bg-amber-300 aria-pressed:text-black">
-            {item.name}
+            {item.name}<span className="mt-1 block text-[11px] font-medium">{item.label}</span>
           </button>)}
         </div>
         <h3 id="coffee-wallet" className="mt-3 text-center font-bold text-amber-300">{network.label}</h3>
