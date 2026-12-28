@@ -14,11 +14,19 @@ const labels = {
   ko: ["KINOMON 설치", "공유 메뉴에서 ‘홈 화면에 추가’를 선택하세요.", "닫기"],
 };
 
+const androidHelp = {
+  mn: "Хөтчийн ⋮ цэснээс «Апп суулгах» эсвэл «Нүүр дэлгэцэд нэмэх»-ийг сонгоно уу.",
+  en: "Open the browser menu (⋮) and choose Install app or Add to Home screen.",
+  ru: "В меню браузера (⋮) выберите «Установить приложение» или «Добавить на главный экран».",
+  zh: "打开浏览器菜单（⋮），选择「安装应用」或「添加到主屏幕」。",
+  ko: "브라우저 메뉴(⋮)에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요.",
+};
+
 const dismissKey = "kinomon.install.dismissed";
 
 export default function PwaRegister() {
   const { locale } = useLocale();
-  const [mode, setMode] = useState<"native" | "ios" | null>(null);
+  const [mode, setMode] = useState<"native" | "ios" | "android" | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const prompt = useRef<InstallPrompt | null>(null);
   const [install, instructions, close] = labels[locale];
@@ -47,7 +55,10 @@ export default function PwaRegister() {
     }
     window.addEventListener("beforeinstallprompt", offerInstall);
     window.addEventListener("appinstalled", hideAfterInstall);
-    if (mobile.matches && /iPhone|iPad|iPod/.test(navigator.userAgent)) setMode("ios");
+    if (mobile.matches) {
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent)) setMode("ios");
+      else if (/Android/.test(navigator.userAgent)) setMode("android");
+    }
 
     return () => {
       window.removeEventListener("beforeinstallprompt", offerInstall);
@@ -62,7 +73,7 @@ export default function PwaRegister() {
   }
 
   async function installApp() {
-    if (mode === "ios") {
+    if (mode !== "native") {
       setShowHelp(visible => !visible);
       return;
     }
@@ -77,14 +88,14 @@ export default function PwaRegister() {
 
   return <aside aria-label={install} className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 border-b border-white/10 bg-[#111319] px-3 py-2 text-sm md:hidden">
     <button type="button" onClick={installApp}
-      aria-expanded={mode === "ios" ? showHelp : undefined}
-      aria-controls={mode === "ios" && showHelp ? "kinomon-install-help" : undefined}
+      aria-expanded={mode !== "native" ? showHelp : undefined}
+      aria-controls={mode !== "native" && showHelp ? "kinomon-install-help" : undefined}
       className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#bd0710] px-3 font-bold text-white">
       <Download size={17} aria-hidden="true"/> {install}
     </button>
     <button type="button" onClick={dismiss} aria-label={close} className="ml-auto grid size-11 place-items-center rounded-lg text-white/75 hover:bg-white/10">
       <X size={18} aria-hidden="true"/>
     </button>
-    {showHelp && <p id="kinomon-install-help" className="w-full pb-1 text-white/85">{instructions}</p>}
+    {mode !== "native" && showHelp && <p id="kinomon-install-help" className="w-full pb-1 text-white/85">{mode === "android" ? androidHelp[locale] : instructions}</p>}
   </aside>;
 }
