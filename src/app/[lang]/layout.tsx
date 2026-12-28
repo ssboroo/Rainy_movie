@@ -20,7 +20,22 @@ export const viewport: Viewport = { themeColor: "#08090c", viewportFit: "cover" 
 
 export default async function RootLayout({ children, params }: PageLanguage & { children: React.ReactNode }) {
   const lang = language((await params).lang);
-  return <html lang={lang}><head><meta name="sideprojectors-verification" content="2f77e648f12284f6c7f1c1c25445767f" /></head><body><Script src="https://www.googletagmanager.com/gtag/js?id=G-P6PBJ2G5LL" strategy="afterInteractive"/>
+  return <html lang={lang}><head><meta name="sideprojectors-verification" content="2f77e648f12284f6c7f1c1c25445767f" />
+    <script dangerouslySetInnerHTML={{ __html: `
+        window.addEventListener("error", function retryMissingBuildAsset(event) {
+          var element = event.target;
+          if (!element || (element.tagName !== "SCRIPT" && element.tagName !== "LINK")) return;
+          if (element.tagName === "LINK" && element.rel !== "stylesheet") return;
+          var asset = new URL(element.src || element.href, window.location.href);
+          if (asset.origin !== window.location.origin || !asset.pathname.startsWith("/_next/static/")) return;
+          if (navigator.onLine === false) return;
+          var page = new URL(window.location.href);
+          if (page.searchParams.has("_kinomon_retry")) return;
+          page.searchParams.set("_kinomon_retry", Date.now().toString());
+          window.location.replace(page.href);
+        }, true);
+      ` }} />
+  </head><body><Script src="https://www.googletagmanager.com/gtag/js?id=G-P6PBJ2G5LL" strategy="afterInteractive"/>
     <Script id="kinomon-analytics" strategy="afterInteractive">{`
       if (location.hostname === "kinomon.cc") {
         window.dataLayer = window.dataLayer || [];
