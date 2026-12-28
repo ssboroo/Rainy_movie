@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import HorizontalShelf from "@/components/horizontal-shelf";
 import { localeTags } from "@/i18n/routing";
 import type { Locale } from "@/i18n/messages";
@@ -15,7 +14,7 @@ export const labels = {
 const trailers = { mn: "Трейлер", en: "Trailer", ru: "Трейлер", zh: "预告片", ko: "예고편" };
 
 export async function UpcomingShelf({ lang }: { lang: Locale }) {
-  await connection();
+
   const movies = await getUpcomingReleases(localeTags[lang]);
   if (!movies.length) return null;
   return <HorizontalShelf title={labels[lang][0]} href="/upcoming">
