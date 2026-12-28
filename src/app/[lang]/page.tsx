@@ -83,14 +83,38 @@ async function loadMovieShelves(lang: Locale) {
 
 export default async function HomePage({ params }: PageLanguage) {
   const lang = language((await params).lang);
-  const [catalog, series, shows] = await Promise.all([
-    once("movie-shelves:" + lang, () => loadMovieShelves(lang)).catch((error: unknown) => {
-      console.error("Home movie catalog unavailable", error instanceof Error ? error.name : typeof error);
-      throw error;
-    }),
+  return <Suspense fallback={<main className="mx-auto min-h-screen max-w-[1440px] px-4 py-10 md:px-8">
+    <h1 className="text-4xl font-extrabold"><T text="Киноны сан"/></h1>
+    <Link href="/kinonuud" prefetch={false} className="mt-5 inline-block rounded-lg bg-[#e50914] px-5 py-2.5 font-bold"><T text="Бүх кино"/></Link>
+    <p role="status" className="mt-4 text-sm text-white/65"><T text="Кино ачаалж байна..."/></p>
+  </main>}><HomeCatalog lang={lang}/></Suspense>;
+}
+
+async function TelevisionShelves({ lang }: { lang: Locale }) {
+  const [series, shows] = await once("home-television:" + lang, () => Promise.all([
     discoverTv("series", { lang, genre: "", country: "", page: 1, sort: "popular" }).catch(() => null),
     discoverTv("show", { lang, genre: "", country: "", page: 1, sort: "popular" }).catch(() => null)
-  ]);
+  ]));
+  return <>{([{ key: "/series", title: "Цуврал", catalog: series }, { key: "/tv-show", title: "ТВ шоу", catalog: shows }]).map(({ key, title, catalog }) =>
+        Boolean(catalog?.results.length) && <HorizontalShelf key={key} title={title} href={key}>
+          {catalog?.results.map(item => {
+            const poster = tvImage(item.poster_path);
+            return <li key={item.id}><Link prefetch={false} href={`/series/${item.id}`} className="group block">
+              <div className="grid aspect-[2/3] place-items-center overflow-hidden rounded-xl bg-[#15171d]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {poster ? <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover"/> : <span className="p-3 text-sm text-white/55">{item.name}</span>}
+              </div>
+              <h3 className="mt-2 line-clamp-2 text-sm font-bold group-hover:text-red-400">{item.name}</h3>
+            </Link></li>;
+          })}
+        </HorizontalShelf>)}</>;
+}
+
+async function HomeCatalog({ lang }: { lang: Locale }) {
+  const catalog = await once("movie-shelves:" + lang, () => loadMovieShelves(lang)).catch((error: unknown) => {
+    console.error("Home movie catalog unavailable", error instanceof Error ? error.name : typeof error);
+    throw error;
+  });
   const { recent, popular, featured, categories, movieCount, recentReleases } = catalog ?? {
     recent: [], popular: [], featured: [], categories: [], movieCount: 0, recentReleases: []
   };
@@ -131,19 +155,7 @@ export default async function HomePage({ params }: PageLanguage) {
       {popular.length > 0 && <HorizontalShelf title="Их үзсэн" href="/iluu-uzsen">{movieCards(popular.slice(0,10), true)}</HorizontalShelf>}
       {categories.map(({ key, genre, movies }) => movies.length > 0 &&
         <HorizontalShelf key={key} title={genre} href={`/kinonuud?genre=${key}`}>{movieCards(movies)}</HorizontalShelf>)}
-      {([{ key: "/series", title: "Цуврал", catalog: series }, { key: "/tv-show", title: "ТВ шоу", catalog: shows }]).map(({ key, title, catalog }) =>
-        Boolean(catalog?.results.length) && <HorizontalShelf key={key} title={title} href={key}>
-          {catalog?.results.map(item => {
-            const poster = tvImage(item.poster_path);
-            return <li key={item.id}><Link prefetch={false} href={`/series/${item.id}`} className="group block">
-              <div className="grid aspect-[2/3] place-items-center overflow-hidden rounded-xl bg-[#15171d]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {poster ? <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover"/> : <span className="p-3 text-sm text-white/55">{item.name}</span>}
-              </div>
-              <h3 className="mt-2 line-clamp-2 text-sm font-bold group-hover:text-red-400">{item.name}</h3>
-            </Link></li>;
-          })}
-        </HorizontalShelf>)}
+      <Suspense fallback={null}><TelevisionShelves lang={lang}/></Suspense>
       {!catalog ? <div role="status" className="text-sm text-white/65"><p><T text="Киноны жагсаалтыг түр ачаалж чадсангүй."/></p><form action="/"><button className="mt-2 underline"><T text="Дахин ачаалах"/></button></form></div> :
         !recent.length && <p className="text-sm text-white/65"><T text="Одоогоор кино нэмэгдээгүй байна."/></p>}
     </div>
