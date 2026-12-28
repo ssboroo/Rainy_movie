@@ -62,23 +62,39 @@ export function NativePlayer({ src, title, slug, subtitle }: {
 }
 
 type Props = { tmdbId: number; embedUrl: string; title: string; poster?: string | null };
-type Source = "primary" | "backup";
-type Playback = { source: Source; attempt: number; fallback: boolean; phase: "loading" | "loaded" | "failed" };
+const vidluxKey = process.env.NEXT_PUBLIC_VIDLUX_EMBED_KEY;
+const servers = [
+  { enabled: true, url: (id: number) => `https://bingeapi.st/embed/movie/${id}` },
+  { enabled: true, url: (_id: number, stored: string) => stored },
+  { enabled: true, url: (id: number) => `https://nhdapi.st/embed/movie/${id}?autoplay=false` },
+  { enabled: !!vidluxKey, url: (id: number) => `https://vidlux.site/embed/movie/${id}?key=${encodeURIComponent(vidluxKey || "")}` },
+  { enabled: process.env.NEXT_PUBLIC_VIDNEST_AD_FREE === "true", url: (id: number) => `https://vidnest.fun/movie/${id}` },
+  { enabled: process.env.NEXT_PUBLIC_VIDFAST_AD_FREE === "true", url: (id: number) => `https://player.vidfast.vc/movie/${id}` },
+];
+type Source = number;
+function nextServer(index: number) {
+  for (let offset = 1; offset < servers.length; offset++) {
+    const next = (index + offset) % servers.length;
+    if (servers[next].enabled) return next;
+  }
+  return index;
+}
+type Playback = { source: Source; attempt: number; fallback: number; phase: "loading" | "loaded" | "failed" };
 
 export default function MoviePlayer({ tmdbId, embedUrl, title }: Props) {
   const { t } = useLocale();
   const [player, setPlayer] = useState<Playback>({
-    source: "backup", attempt: 0, fallback: true, phase: "loading"
+    source: 0, attempt: 0, fallback: servers.filter(s => s.enabled).length - 1, phase: "loading"
   });
   const { source, attempt, phase } = player;
-  const src = source === "primary" ? embedUrl : `https://bingeapi.st/embed/movie/${tmdbId}`;
+  const src = servers[source].url(tmdbId, embedUrl);
 
   function failover(current: Playback): Playback {
     if (!current.fallback) return { ...current, phase: "failed" };
     return {
-      source: current.source === "backup" ? "primary" : "backup",
+      source: nextServer(current.source),
       attempt: current.attempt + 1,
-      fallback: false,
+      fallback: current.fallback - 1,
       phase: "loading"
     };
   }
@@ -92,17 +108,17 @@ export default function MoviePlayer({ tmdbId, embedUrl, title }: Props) {
   }, [attempt, phase]);
 
   function start(next: Source) {
-    setPlayer(current => ({ source: next, attempt: current.attempt + 1, fallback: true, phase: "loading" }));
+    setPlayer(current => ({ source: next, attempt: current.attempt + 1, fallback: servers.filter(s => s.enabled).length - 1, phase: "loading" }));
   }
 
   return <section className="w-full">
     <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
       <p className="text-xs uppercase tracking-[.18em] text-white/60">{t("Тоглуулах сервер")}</p>
       <div className="flex flex-wrap gap-2">
-        {(["backup", "primary"] as const).map(name => <button key={name} type="button"
+        {servers.map((server, name) => server.enabled && <button key={name} type="button"
           onClick={() => start(name)} aria-pressed={source === name}
           className="rounded-md border border-white/15 px-3 py-2 text-xs aria-pressed:border-red-500 aria-pressed:bg-red-500/15">
-          {name === "backup" ? "BingeAPI" : "VidNext"}
+          Player {name + 1}
         </button>)}
         <button type="button" onClick={() => start(source)}
           className="rounded-md border border-white/15 px-3 py-2 text-xs">{t("Дахин оролдох")}</button>
@@ -113,7 +129,7 @@ export default function MoviePlayer({ tmdbId, embedUrl, title }: Props) {
       {phase === "failed" ?
         <div role="status" className="grid h-full place-content-center gap-4 rounded-xl bg-[#111319] p-6 text-center">
           <p>{t("Видео тоглуулах сервер холбогдсонгүй.")}</p>
-          <button type="button" onClick={() => start(source === "backup" ? "primary" : "backup")}
+          <button type="button" onClick={() => start(nextServer(source))}
             className="rounded-md bg-[#bc0810] px-5 py-3 text-sm font-bold">{t("Нөгөө серверээр оролдох")}</button>
         </div> :
         <iframe key={attempt} src={src} title={title} className="h-full w-full"
