@@ -1,6 +1,6 @@
 export type Release = { id: number; title: string; release_date: string; poster_path?: string; overview?: string; adult?: boolean };
 export async function getUpcomingReleases(language: string): Promise<Release[]> {
- const token = process.env.TMDB_API_READ_ACCESS_TOKEN;
+ const token = process.env.TMDB_API_READ_ACCESS_TOKEN || process.env.TMDB_TOKEN;
  const key = process.env.TMDB_API_KEY;
  if (!token && !key) return [];
  const today = new Date().toISOString().slice(0,10);

@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   const lang = query.get("lang") ?? "";
   if (!/^[1-9]\d{0,8}$/.test(id) || !isLocale(lang)) return new Response(null, { status: 400 });
 
-  const token = process.env.TMDB_API_READ_ACCESS_TOKEN;
+  const token = process.env.TMDB_API_READ_ACCESS_TOKEN || process.env.TMDB_TOKEN;
   const key = process.env.TMDB_API_KEY;
   if (token || key) {
     for (const language of new Set([localeTags[lang], "en-US"])) {
