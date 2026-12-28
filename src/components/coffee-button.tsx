@@ -2,7 +2,7 @@
 import { useLocale } from "@/i18n/provider";
 
 import { useRef, useState } from "react";
-import { Coffee, Copy, X } from "lucide-react";
+import { Copy, X } from "lucide-react";
 
 const account = "640005005171694698";
 
@@ -14,12 +14,13 @@ const networks = [
   { name: "Ethereum", label: "ETH", id: 0 },
   { name: "TRON", label: "TRX · USDT (TRC-20)", id: 2 }
 ];
+const supportTitle = "Support the Project ❤️";
 const support = {
-  en: ["Support the Project", "If you believe in a free and ad-free internet, you can support this project through the following cryptocurrency wallets."],
-  mn: ["Төслийг дэмжих", "Үнэгүй, зар сурталчилгаагүй интернэтийг дэмждэг бол дараах крипто хэтэвчээр төсөлд хандив өгч болно."],
-  ru: ["Поддержать проект", "Если вы за бесплатный интернет без рекламы, поддержите проект через один из этих криптокошельков."],
-  zh: ["支持项目", "如果您支持免费、无广告的互联网，可以通过以下加密货币钱包支持本项目。"],
-  ko: ["프로젝트 후원", "광고 없는 무료 인터넷을 지지하신다면 아래 암호화폐 지갑으로 프로젝트를 후원하실 수 있습니다."]
+  en: "If you believe in a free and ad-free internet, you can support this project through the following cryptocurrency wallets.",
+  mn: "Үнэгүй, зар сурталчилгаагүй интернэтийг дэмждэг бол дараах крипто хэтэвчээр төсөлд хандив өгч болно.",
+  ru: "Если вы за бесплатный интернет без рекламы, поддержите проект через один из этих криптокошельков.",
+  zh: "如果您支持免费、无广告的互联网，可以通过以下加密货币钱包支持本项目。",
+  ko: "광고 없는 무료 인터넷을 지지하신다면 아래 암호화폐 지갑으로 프로젝트를 후원하실 수 있습니다."
 };
 
 const walletLabels = {
@@ -49,14 +50,14 @@ export default function CoffeeButton() {
   }
 
   return <>
-    <button type="button" aria-label={t("Кофе авч өгөх")} aria-haspopup="dialog" onClick={() => { setSelected(0); setMessage(""); dialog.current?.showModal(); }}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#e50914] px-2.5 py-1.5 text-xs font-extrabold text-white shadow-[0_2px_14px_#e509144d] hover:bg-[#bc0810] focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3.5 sm:py-2">
-      <Coffee size={15} aria-hidden="true"/> <span className="hidden min-[400px]:inline">{t("Кофе авч өгөх")}</span>
+    <button type="button" aria-haspopup="dialog" onClick={() => { setSelected(0); setMessage(""); dialog.current?.showModal(); }}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#e50914] px-2.5 py-1.5 text-[10px] min-[400px]:text-xs font-extrabold text-white shadow-[0_2px_14px_#e509144d] hover:bg-[#bc0810] focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3.5 sm:py-2">
+      {supportTitle}
     </button>
     <dialog ref={dialog} aria-labelledby="coffee-heading" className="m-auto max-h-[92dvh] overflow-y-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-white/20 bg-[#16161d] p-6 text-white shadow-2xl backdrop:bg-black/75">
       <div className="flex items-center justify-between gap-4">
         <h2 id="coffee-heading" className="flex items-center gap-2 text-lg font-extrabold">
-          <span aria-hidden="true">❤️</span> {support[locale][0]}
+          {supportTitle}
         </h2>
         <form method="dialog"><button aria-label={t("Хаах")} className="rounded-full p-2 hover:bg-white/10"><X size={18}/></button></form>
       </div>
@@ -66,7 +67,7 @@ export default function CoffeeButton() {
       </dl>
       <button type="button" onClick={() => copyAccount(false)} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-sm font-bold hover:bg-white/20"><Copy size={15} aria-hidden="true"/> {t("Данс хуулах")}</button>
       <section aria-labelledby="coffee-wallet" className="mt-5 rounded-xl border border-amber-300/25 bg-amber-300/5 p-4">
-        <p className="mb-3 text-sm leading-relaxed text-white/85">{support[locale][1]}</p>
+        <p className="mb-3 text-sm leading-relaxed text-white/85">{support[locale]}</p>
         <div className="grid grid-cols-2 gap-2">
           {networks.map((item, index) => <button key={item.name} type="button" aria-pressed={index === selected}
             onClick={() => { setSelected(index); setMessage(""); }}
