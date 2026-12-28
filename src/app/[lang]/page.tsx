@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { UpcomingShelf } from "@/components/upcoming";
 import { localeTags } from "@/i18n/routing";
 import type { Locale } from "@/i18n/messages";
 import { T, SearchInput } from "@/i18n/provider";
@@ -121,8 +123,8 @@ export default async function HomePage({ params }: PageLanguage) {
       </div>
     </div>
     <div className="mx-auto grid max-w-[1440px] gap-9 px-4 md:px-8">
-      <Link href="/upcoming" className="rounded-xl border border-red-500/40 bg-white/5 px-5 py-4 font-bold hover:bg-white/10">{({mn:"Удахгүй гарах кино",en:"Upcoming movies",ru:"Скоро в кино",zh:"即将上映",ko:"개봉 예정 영화"}[lang])} →</Link>
       {featured.length > 0 && <HorizontalShelf title="Тренд кино">{movieCards(featured)}</HorizontalShelf>}
+      <Suspense fallback={null}><UpcomingShelf lang={lang} /></Suspense>
       {recent.length > 0 && <HorizontalShelf title="Шинээр нэмэгдсэн кино" href="/kinonuud">{movieCards(recent)}</HorizontalShelf>}
       {recentReleases.map(({ year, movies }) => movies.length > 0 &&
         <HorizontalShelf key={year} title={`${year} оны кино`} href={`/kinonuud?year=${year}`}>{movieCards(movies)}</HorizontalShelf>)}
